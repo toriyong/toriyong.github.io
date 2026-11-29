@@ -58,7 +58,7 @@ def load_content(folder: str) -> dict:
 
 
 def load_log(path: str) -> list:
-    """config/study_log.yml → [{date, exam, title, note}] (날짜순). 형식이 틀린 줄은 건너뛴다."""
+    """config/study_log.yml → [{date, exam, title, note, items}] (날짜순). 형식이 틀린 줄은 건너뛴다."""
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as fp:
@@ -69,7 +69,10 @@ def load_log(path: str) -> list:
         if not row.get("date") or not row.get("exam") or not row.get("title"):
             log(f"공부 기록 형식 오류로 건너뜀: {row}")
             continue
-        out.append({k: str(row[k]) for k in ("date", "exam", "title", "note") if row.get(k)})
+        item = {k: str(row[k]) for k in ("date", "exam", "title", "note") if row.get(k)}
+        if isinstance(row.get("items"), list):
+            item["items"] = [str(x) for x in row["items"] if x]
+        out.append(item)
     return sorted(out, key=lambda r: r["date"])
 
 

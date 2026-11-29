@@ -28,6 +28,16 @@
     z.code ? h("pre", { class: "code" }, h("code", { text: z.code.replace(/\n$/, "") })) : null,
     h("details", { class: "quiz-a" }, [h("summary", { text: "정답 보기" }), h("p", { text: z.a })]),
   ]);
+  // 공부 기록(config/study_log.yml): 그날 실제로 공부한 내용을 패널로 보여 준다
+  const logPanels = (exam, date) => (data.log || []).filter(r => r.exam === exam && r.date === date).map(r =>
+    h("section", { class: "panel log-panel" }, [
+      h("div", { class: "panel-head" }, [
+        h("h2", { text: "✔ 공부 기록 (완료)" }),
+        r.note ? h("a", { href: `../notes/?n=${encodeURIComponent(r.note)}`, text: "정리 노트 보기 →" }) : null,
+      ]),
+      h("p", { class: "log-title", text: r.title }),
+      (r.items || []).length ? h("ul", { class: "points" }, r.items.map(t => h("li", { text: t }))) : null,
+    ]));
   const toggleAll = open => document.querySelectorAll("details.quiz-a").forEach(d => { d.open = open; });
   const tools = () => h("div", { class: "unit-tools" }, [
     h("button", { type: "button", class: "more", text: "정답 모두 펼치기", onclick: () => toggleAll(true) }),
@@ -106,6 +116,7 @@
       h("p", { class: "meta", text: `${NAME[exam] || exam}${q.get("date") ? " · " + q.get("date") : ""}` }),
       h("h1", { text: `기출문제 풀이 ${d}일차 / ${of}` }),
       h("section", { class: "panel" }, [h("h2", { text: "오늘 할 일" }), h("ol", { class: "points" }, steps.map(t => h("li", { text: t })))]),
+      ...logPanels(exam, q.get("date")),
       h("section", { class: "panel" }, [
         h("h2", { text: "오답 메모" }),
         h("p", { class: "meta", text: "이 브라우저에만 저장됩니다(다른 기기와 동기화되지 않음)." }),
