@@ -37,3 +37,4 @@ notes:
   - { id: k8s-resource-limits, topic: container, title: "쿠버네티스 requests·limits 와 OOMKilled", updated: 2026-11-14 }
   - { id: cloud-iam-design, topic: cloud, title: "Azure·OCI 권한 설계 기준", updated: 2026-11-14 }
   - { id: cloud-cost-control, topic: cloud, title: "클라우드 비용 원인 찾기와 줄이기", updated: 2026-11-14 }
+  - { id: cka-lab-2026-11-29, topic: container, title: "CKA 실습 정리 — apiserver 복구·sidecar·requests·PriorityClass", updated: 2026-11-29 }
