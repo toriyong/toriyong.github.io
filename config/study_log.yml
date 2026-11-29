@@ -1,0 +1,8 @@
+# 공부 기록 — 실제로 공부한 날과 내용 (공개 파일)
+# - 여기 적은 날짜의 같은 시험 계획 과제는 모든 브라우저에서 '완료'로 표시된다
+# - 제목이 달력 그날 칸에 ✔ 기록으로 추가된다. note 에 기술 노트 id 를 적으면 노트로 연결된다
+# - exam 은 exams.yml 의 id (cka · eis · eip)
+#
+# 예시: - { date: 2026-11-29, exam: cka, title: "실습 내용 요약", note: cka-lab-2026-11-29 }
+log:
+  - { date: 2026-11-29, exam: cka, title: "실습: apiserver 복구·sidecar·requests·PriorityClass", note: cka-lab-2026-11-29 }

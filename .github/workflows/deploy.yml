@@ -69,7 +69,7 @@ jobs:
           fi
           echo "변경 파일:"; echo "$files" | sed 's/^/  /'
           # 수집기 자체나 수집 대상 설정이 바뀐 경우에만 전체 수집.
-          # config/portfolio.yml·exams.yml·study.example.yml 은 빌드 단계만 쓰므로 제외.
+          # config/portfolio.yml·exams.yml·study.example.yml·study_log.yml 은 빌드 단계만 쓰므로 제외.
           if echo "$files" | grep -qE '^(collect/|config/(watchlist|secinfra|grading)\.yml|requirements\.txt|\.github/workflows/)'; then
             echo "→ 수집 대상이 바뀌었으므로 전체 수집"; echo "collect=true" >> "$GITHUB_OUTPUT"; echo "indices=true" >> "$GITHUB_OUTPUT"
           else

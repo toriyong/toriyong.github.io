@@ -1,6 +1,6 @@
 """학습 페이지 데이터 빌드 (공개 페이지 — 비밀번호 없음).
 
-- 입력: config/exams.yml(시험 일정) + 공부 계획(Secret STUDY_PLAN 의 YAML, 없으면 config/study.example.yml)
+- 입력: config/exams.yml(시험 일정) + config/study_log.yml(공부 기록) + 공부 계획(Secret STUDY_PLAN 의 YAML, 없으면 config/study.example.yml)
 - 출력: site/study/data.json
 
 사용: python tools/build_study.py [--out site/study/data.json]
@@ -57,11 +57,28 @@ def load_content(folder: str) -> dict:
     return out
 
 
+def load_log(path: str) -> list:
+    """config/study_log.yml → [{date, exam, title, note}] (날짜순). 형식이 틀린 줄은 건너뛴다."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fp:
+        d = yaml.safe_load(fp) or {}
+    out = []
+    for row in d.get("log") or []:
+        row = jsonable(dict(row or {}))
+        if not row.get("date") or not row.get("exam") or not row.get("title"):
+            log(f"공부 기록 형식 오류로 건너뜀: {row}")
+            continue
+        out.append({k: str(row[k]) for k in ("date", "exam", "title", "note") if row.get(k)})
+    return sorted(out, key=lambda r: r["date"])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exams", default="config/exams.yml")
     ap.add_argument("--example", default="config/study.example.yml")
     ap.add_argument("--content", default="content/study")
+    ap.add_argument("--log", default="config/study_log.yml")
     ap.add_argument("--out", default="site/study/data.json")
     args = ap.parse_args()
 
@@ -81,6 +98,7 @@ def main() -> int:
         "exams": exams.get("exams", []),
         "plan": plan,
         "content": load_content(args.content),
+        "log": load_log(args.log),
     })
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
