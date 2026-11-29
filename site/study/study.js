@@ -29,7 +29,8 @@
     const today = todayKst();
     const exams = data.exams || [];
     const plan = data.plan || {};
-    const content = data.content || {};      // 시험별 학습 단원 {eis: [...], eip: [...]}
+    const content = data.content || {};
+    const logs = data.log || [];             // 공부 기록 config/study_log.yml [{date, exam, title, note}]      // 시험별 학습 단원 {eis: [...], eip: [...]}
     const examOf = id => exams.find(e => e.id === id);
     const roundOf = (e, r) => (e && e.rounds || []).find(x => String(x.round) === String(r));
     const first = v => Array.isArray(v) ? v[0] : v;
@@ -141,7 +142,13 @@
     const tasksOf = t => [...new Map(Object.values(tasks).flat().filter(x => x.id.includes(`:${t.exam}:`)).map(x => [x.id, x])).values()];
     // 단원 과제는 단원 페이지의 '학습 완료'와 같은 값을 쓴다(한쪽에서 체크하면 양쪽에 반영)
     const keyOf = t => (t.unit ? `study:unit:${t.unit}` : DONE + t.id);
-    const isDone = t => store.get(keyOf(t)) === "1";
+    // 공부 기록에 적힌 날의 같은 시험 과제는 모든 브라우저에서 완료로 본다
+    const logByDay = {};
+    for (const r of logs) (logByDay[r.date] = logByDay[r.date] || []).push(r);
+    const logged = new Set();
+    for (const r of logs) for (const t of tasks[r.date] || []) if (t.id.includes(`:${r.exam}:`)) logged.add(t.id);
+    const isLogged = t => logged.has(t.id);
+    const isDone = t => isLogged(t) || store.get(keyOf(t)) === "1";
     const SHORT = name => ({ 정보보안기사: "보안", 정보처리기사: "정처" }[name] || name.slice(0, 2));
 
     // ---------- D-day 카드: 목표 시험의 다음 일정
@@ -181,11 +188,20 @@
       return [
         ...(evByDay[key] || []).map(ev => h("span", { class: `ev exam x-${ev.exam.id}`, title: `${ev.exam.name} ${ev.round.round} ${labelOf(ev.exam, ev.kind)}`, text: evText(ev) })),
         ...(tasks[key] || []).map(t => h("span", { class: `task ${t.cls}${isDone(t) ? " done" : ""}` }, [
-          h("button", { type: "button", class: "chk", title: "완료 체크", "aria-pressed": String(isDone(t)), "aria-label": `${t.text} 완료 체크`,
-            onclick: () => { isDone(t) ? store.del(keyOf(t)) : store.set(keyOf(t), "1"); renderCal(); render2(); },
+          h("button", { type: "button", class: "chk", title: isLogged(t) ? "공부 기록으로 완료됨" : "완료 체크", "aria-pressed": String(isDone(t)), "aria-label": `${t.text} 완료 체크`,
+            disabled: isLogged(t),
+            onclick: () => { if (isLogged(t)) return; isDone(t) ? store.del(keyOf(t)) : store.set(keyOf(t), "1"); renderCal(); render2(); },
             text: isDone(t) ? "✔" : "○" }),
           h("a", { class: "task-link", href: t.href, title: `${t.exam} ${t.text} (${t.hr}시간) — 눌러서 공부하기`, text: `[${SHORT(t.exam)}] ${t.text}` }),
         ])),
+        ...(logByDay[key] || []).map(r => {
+          const label = `[${SHORT((examOf(r.exam) || {}).name || r.exam)}] 기록: ${r.title}`;
+          return h("span", { class: `task log x-${r.exam}` }, [
+            h("span", { class: "chk", text: "✔" }),
+            r.note ? h("a", { class: "task-link", href: `notes/?n=${encodeURIComponent(r.note)}`, title: `공부 기록 — 눌러서 노트 보기`, text: label })
+              : h("span", { class: "task-link", text: label }),
+          ]);
+        }),
       ];
     }
     function renderCal() {
@@ -203,7 +219,7 @@
       $("calendar").replaceChildren(...cells);
       // 모바일 아젠다
       const prefix = `${cy}-${String(cm).padStart(2, "0")}`;
-      const days = [...new Set([...Object.keys(tasks), ...Object.keys(evByDay)])].filter(k => k.startsWith(prefix)).sort();
+      const days = [...new Set([...Object.keys(tasks), ...Object.keys(evByDay), ...Object.keys(logByDay)])].filter(k => k.startsWith(prefix)).sort();
       const DOW = ["일", "월", "화", "수", "목", "금", "토"];
       $("agenda").replaceChildren(...(days.length ? days.map(k => h("li", { class: "agenda-day" + (k === today ? " today" : "") }, [
         h("div", { class: "agenda-date" }, [h("strong", { text: D(k).getUTCDate() }), h("span", { text: DOW[D(k).getUTCDay()] })]),

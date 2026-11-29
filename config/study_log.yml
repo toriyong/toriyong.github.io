@@ -1,0 +1,16 @@
+# 공부 기록 — 실제로 공부한 날과 내용 (공개 파일)
+# - 여기 적은 날짜의 같은 시험 계획 과제는 모든 브라우저에서 '완료'로 표시된다
+# - 제목이 달력 그날 칸에 ✔ 기록으로 추가되고, 그날 과제 페이지에 '공부 기록' 패널로 나온다
+# - note: 기술 노트 id(선택) · items: 공부한 내용 요약 목록(선택)
+# - exam 은 exams.yml 의 id (cka · eis · eip)
+log:
+  - date: 2026-11-29
+    exam: cka
+    title: "실습: apiserver 복구·sidecar·requests·PriorityClass"
+    note: cka-lab-2026-11-29
+    items:
+      - "apiserver 장애 복구 — connection refused 원인 추적, kube-apiserver.yaml 의 --etcd-servers 주소 오류 수정 (/var/log/pods 로그, ss -tlnp)"
+      - "개념 정리 — 클러스터 > 노드 > Pod > 컨테이너, 네임스페이스는 별도 축, READY 2/2 는 컨테이너 수"
+      - "sidecar — 공유 emptyDir 로 파일 로그를 kubectl logs -c sidecar 로 노출, 네이티브 사이드카 Init:Error 원인"
+      - "requests 조정 — describe node 의 Allocatable·Allocated resources 로 계산, scale 0 → edit → scale 3 (300m / 900Mi)"
+      - "PriorityClass — 사용자 정의 값은 10억 이하, 선점으로 낮은 우선순위 Pod 축출, priorityClassName 추가"
