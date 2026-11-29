@@ -1,0 +1,50 @@
+# Dependabot 업데이트 PR 자동 처리
+# - 패치 버전(x.y.Z) 업데이트만, 테스트와 빌드가 통과하면 자동 머지한다
+# - 마이너·메이저 업데이트는 동작이 바뀔 수 있어 PR 로 남겨 두고 직접 검토한다
+# - GITHUB_TOKEN 으로 머지하면 push 배포가 바로 돌지 않으므로, 다음 정기 배포 때 반영된다
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  test-and-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read update type
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements.txt pytest
+
+      - name: Test
+        run: |
+          python -c "import requests, yaml, feedparser, pdfplumber; print('import ok')"
+          python -m pytest -q tests
+          python tools/build_notes.py --out /tmp/notes.json
+          python tools/build_study.py --out /tmp/study.json
+
+      - name: Merge patch updates
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge "$PR_URL" --squash --delete-branch
+
+      - name: Leave minor/major for review
+        if: steps.meta.outputs.update-type != 'version-update:semver-patch'
+        run: echo "패치 업데이트가 아니라 자동 머지하지 않습니다 (${{ steps.meta.outputs.update-type }}). PR 을 직접 검토하세요."
