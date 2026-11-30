@@ -19,3 +19,9 @@ stocks:
   - name: 삼성생명
     stock_code: "032830"
     targets: []
+  - name: 샌즈랩
+    stock_code: "411080"
+    targets: []
+  - name: 크래프톤
+    stock_code: "259960"
+    targets: []
