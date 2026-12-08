@@ -1,4 +1,4 @@
-// 증시 탭: 공모주 요약 · 캘린더 · 목록 · 등급 기준
+// 증시 탭: 공모주 요약 · 목록 · 등급 기준
 (async function () {
   "use strict";
   const { h, fmt, todayKst, loadJson } = window.Hub;
@@ -174,73 +174,12 @@
   $("window-note").textContent =
     `오늘부터 영업일 ${WINDOW_DAYS}일 안(~${fmt.md(horizon)})에 청약하는 종목과 청약 중·상장 대기 종목, 최근 ${LISTED_KEEP_DAYS}일 상장 종목 기준 · 스팩 제외`;
 
-  // ---------- 캘린더 (평일만 표시)
-  const iso = d => d.toISOString().slice(0, 10);
-  const utc = (y, m, d) => new Date(Date.UTC(y, m, d));
-  const addDays = (d, n) => utc(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n);
-
-  const EV_LABEL = { sub: "청약", list: "상장" };
-  const evHref = (kind, item) => item.status === "listed" ? "results/#r-" + item.corp_code : "#row-" + item.corp_code;
-  const evText = (kind, item) => item.corp_name;
-  const events = {};   // 'YYYY-MM-DD' → [{kind, item}]
-  const push = (day, kind, item) => (events[day] = events[day] || []).push({ kind, item });
-  for (const it of all) {
-    if (it.sub_start) {
-      const end = it.sub_end || it.sub_start;
-      for (let d = new Date(it.sub_start + "T00:00:00Z"); iso(d) <= end; d = addDays(d, 1)) push(iso(d), "sub", it);
-    }
-    if (it.listing_date) push(it.listing_date, "list", it);
-  }
-
-  const params = new URLSearchParams(location.search);
-  let [cy, cm] = (params.get("month") || today.slice(0, 7)).split("-").map(Number);
-  if (!cy || !cm) [cy, cm] = today.slice(0, 7).split("-").map(Number);
-
-  function renderCalendar() {
-    $("cal-title").textContent = `${cy}년 ${cm}월`;
-    const first = utc(cy, cm - 1, 1);
-    const last = utc(cy, cm, 0);
-    const start = addDays(first, -((first.getUTCDay() + 6) % 7));        // 그 주 월요일
-    const end = addDays(last, (5 - last.getUTCDay() + 7) % 7);            // 그 주 금요일
-    const cells = ["월", "화", "수", "목", "금"].map(d => h("div", { class: "cal-dow", text: d }));
-    for (let d = start; d <= end; d = addDays(d, 1)) {
-      const dow = d.getUTCDay();
-      if (dow === 0 || dow === 6) continue;
-      const key = iso(d);
-      const evs = (events[key] || []).map(({ kind, item }) =>
-        h("a", { class: `ev ${kind}`, href: evHref(kind, item), title: `${evText(kind, item)} · ${GRADE[item.grade] || ""}` }, [
-          h("span", { class: "ev-kind", text: EV_LABEL[kind] }), evText(kind, item),
-        ]));
-      cells.push(h("div", {
-        class: ["cal-day", d.getUTCMonth() !== cm - 1 ? "out" : "", key === today ? "today" : ""].join(" ").trim(),
-      }, [h("div", { class: "cal-date", text: d.getUTCDate() }), ...evs]));
-    }
-    $("calendar").replaceChildren(...cells);
-
-    // 모바일용 날짜별 목록(아젠다): 이번 달에 일정이 있는 날만
-    const DOW = ["일", "월", "화", "수", "목", "금", "토"];
-    const prefix = `${cy}-${String(cm).padStart(2, "0")}`;
-    const days = Object.keys(events).filter(k => k.startsWith(prefix)).sort();
-    $("agenda").replaceChildren(...(days.length ? days.map(k => {
-      const d = new Date(k + "T00:00:00Z");
-      return h("li", { class: "agenda-day" + (k === today ? " today" : "") }, [
-        h("div", { class: "agenda-date" }, [h("strong", { text: d.getUTCDate() }), h("span", { text: DOW[d.getUTCDay()] })]),
-        h("div", { class: "agenda-evs" }, events[k].map(({ kind, item }) =>
-          h("a", { class: `ev ${kind}`, href: evHref(kind, item) }, [
-            h("span", { class: "ev-kind", text: EV_LABEL[kind] }), evText(kind, item),
-            item.grade && item.grade !== "spac" ? h("span", { class: `badge g-${item.grade} ev-badge`, text: GRADE[item.grade] }) : null,
-          ]))),
-      ]);
-    }) : [h("li", { class: "empty", text: "이번 달 일정이 없습니다" })]));
+  // 예전 캘린더 주소(?month=YYYY-MM)로 들어오면 파라미터만 지운다 (#row- 앵커는 유지)
+  if (new URLSearchParams(location.search).has("month")) {
     const url = new URL(location.href);
-    url.searchParams.set("month", `${cy}-${String(cm).padStart(2, "0")}`);
+    url.searchParams.delete("month");
     history.replaceState(null, "", url);
   }
-  const shift = n => { const d = utc(cy, cm - 1 + n, 1); cy = d.getUTCFullYear(); cm = d.getUTCMonth() + 1; renderCalendar(); };
-  $("cal-prev").addEventListener("click", () => shift(-1));
-  $("cal-next").addEventListener("click", () => shift(1));
-  $("cal-today").addEventListener("click", () => { [cy, cm] = today.slice(0, 7).split("-").map(Number); renderCalendar(); });
-  renderCalendar();
 
   // ---------- 목록
   let filter = "all";
@@ -267,7 +206,8 @@
       ])),
       h("td", { "data-label": "상태", text: STATUS[it.status] || "–" }),
       h("td", { "data-label": "청약일" }, [fmt.period(it.sub_start, it.sub_end),
-        it.listing_date ? h("span", { class: "sub-line", text: `상장 ${fmt.md(it.listing_date)}` }) : null]),
+        it.listing_date ? h("span", { class: "sub-line", text: `상장 ${fmt.md(it.listing_date)}${it.listing_scheduled && it.listing_date >= today ? " 예정" : ""}` })
+          : (it.status === "awaiting_listing" ? h("span", { class: "sub-line", text: "상장일 미정" }) : null)]),
       h("td", { class: "num", "data-label": "공모가(원)" }, [fmt.num(it.offer_price || it.price),
         h("span", { class: "sub-line", text: it.offer_price ? "확정" : (it.band ? `희망 ${fmt.num(it.band[0])}~${fmt.num(it.band[1])}` : "신고서 기재가") })]),
       h("td", { "data-label": "주관사", class: "uw", text: (it.underwriters || []).join(", ") || "–" }),
