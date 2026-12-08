@@ -29,14 +29,30 @@
       </section>
 
       <nav class="jump" aria-label="섹션 바로가기">
+        <a href="#frame">킬 체인 · 제로트러스트</a>
         <a href="#official">공식 공지</a>
         <a href="#media">국내 보도</a>
         <a href="#cve">최근 CVE</a>
-        <a href="#frame">킬 체인 · 제로트러스트</a>
         <a href="#kev">실제 악용 취약점</a>
         <a href="#patch">패치 일정</a>
         <a href="#infra">지원 종료(EOL)</a>
       </nav>
+
+      <!-- 킬 체인 · 제로트러스트 -->
+      <section class="panel" id="frame">
+        <div class="panel-head">
+          <h2>공격 단계 · 제로트러스트 관점</h2>
+          <span class="meta">최근 공지·CVE·보도 기준 · 상자를 누르면 관련 항목</span>
+        </div>
+        <h3 class="sub-h">사이버 킬 체인 <span class="meta">공격자가 거치는 7단계</span></h3>
+        <ol class="chain" id="chain"></ol>
+        <h3 class="sub-h">제로트러스트 5대 영역 <span class="meta">어느 통제를 점검해야 하나</span></h3>
+        <div class="zt" id="zt"></div>
+        <div class="frame-detail hidden" id="frame-detail">
+          <div class="frame-detail-head"><strong id="frame-title"></strong><button type="button" class="link-btn" id="frame-close">닫기</button></div>
+          <ul class="feed compact" id="frame-list"></ul>
+        </div>
+      </section>
 
       <!-- 1. 공식 보안 공지 -->
       <section class="panel" id="official">
@@ -66,22 +82,6 @@
         </div>
         <p class="meta" id="cve-desc"></p>
         <ul class="cve-list" id="cve-list"></ul>
-      </section>
-
-      <!-- 3. 킬 체인 · 제로트러스트 -->
-      <section class="panel" id="frame">
-        <div class="panel-head">
-          <h2>공격 단계 · 제로트러스트 관점</h2>
-          <span class="meta">최근 공지·CVE·보도 기준 · 상자를 누르면 관련 항목</span>
-        </div>
-        <h3 class="sub-h">사이버 킬 체인 <span class="meta">공격자가 거치는 7단계</span></h3>
-        <ol class="chain" id="chain"></ol>
-        <h3 class="sub-h">제로트러스트 5대 영역 <span class="meta">어느 통제를 점검해야 하나</span></h3>
-        <div class="zt" id="zt"></div>
-        <div class="frame-detail hidden" id="frame-detail">
-          <div class="frame-detail-head"><strong id="frame-title"></strong><button type="button" class="link-btn" id="frame-close">닫기</button></div>
-          <ul class="feed compact" id="frame-list"></ul>
-        </div>
       </section>
 
       <!-- 4. KEV -->

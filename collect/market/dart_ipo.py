@@ -274,11 +274,18 @@ def collect(key: str, days: int, prev_items: list[dict] | None = None) -> list[d
     session = requests.Session()
     session.headers["User-Agent"] = "toriyong.github.io data collector"
     try:
-        kind_idx = kind_listing.index_by_name(kind_listing.fetch_new_listings(days_back=days))
-        log(f"KIND 신규상장 {len(kind_idx)}건")
+        actual = kind_listing.fetch_new_listings(days_back=days)
+        log(f"KIND 신규상장 {len(actual)}건")
     except (requests.RequestException, ValueError) as e:      # KIND 실패해도 DART 수집은 계속
         log(f"KIND 신규상장 조회 실패(상장일 없이 진행): {e}")
-        kind_idx = {}
+        actual = []
+    try:                                                      # 상장 대기 종목의 상장예정일
+        scheduled = kind_listing.fetch_scheduled_listings(days_back=max(days, 180))
+        log(f"KIND 공모기업 상장예정일 {len(scheduled)}건")
+    except (requests.RequestException, ValueError) as e:
+        log(f"KIND 공모기업현황 조회 실패(상장예정일 없이 진행): {e}")
+        scheduled = []
+    kind_idx = kind_listing.index_by_name(kind_listing.merge_listings(actual, scheduled))
     filings = latest_ipo_filings(search_equity_filings(session, key, days), kind_idx)
     log(f"IPO 후보 공시 {len(filings)}건")
     cache = {p.get("corp_code"): p for p in (prev_items or [])}
@@ -337,8 +344,11 @@ def collect(key: str, days: int, prev_items: list[dict] | None = None) -> list[d
         lst = kind_listing.match(name, kind_idx)
         if lst and detail.get("sub_end") and lst["listing_date"] < detail["sub_end"]:
             lst = None                                  # 청약 전 상장일 → 다른 회사로 보고 버림
-        listing = {"listing_date": lst["listing_date"], "market": lst.get("market"),
-                   "sector": lst.get("industry")} if lst else {}
+        listing = {"listing_date": lst["listing_date"], "market": lst.get("market")} if lst else {}
+        if lst and lst.get("industry"):
+            listing["sector"] = lst["industry"]
+        if lst and lst.get("scheduled"):
+            listing["listing_scheduled"] = True          # 상장예정일(공모기업현황) — 상장 후 실제 상장일로 바뀜
         items.append({
             "corp_name": name,
             "corp_code": f.get("corp_code"),
