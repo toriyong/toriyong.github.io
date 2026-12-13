@@ -33,7 +33,6 @@
     h("section", { class: "panel log-panel" }, [
       h("div", { class: "panel-head" }, [
         h("h2", { text: "✔ 공부 기록 (완료)" }),
-        r.note ? h("a", { href: `../notes/?n=${encodeURIComponent(r.note)}`, text: "정리 노트 보기 →" }) : null,
       ]),
       h("p", { class: "log-title", text: r.title }),
       (r.items || []).length ? h("ul", { class: "points" }, r.items.map(t => h("li", { text: t }))) : null,

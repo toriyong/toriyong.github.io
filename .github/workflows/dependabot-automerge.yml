@@ -35,7 +35,6 @@ jobs:
         run: |
           python -c "import requests, yaml, feedparser, pdfplumber; print('import ok')"
           python -m pytest -q tests
-          python tools/build_notes.py --out /tmp/notes.json
           python tools/build_study.py --out /tmp/study.json
 
       - name: Merge patch updates

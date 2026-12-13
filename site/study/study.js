@@ -198,8 +198,7 @@
           const label = `[${SHORT((examOf(r.exam) || {}).name || r.exam)}] 기록: ${r.title}`;
           return h("span", { class: `task log x-${r.exam}` }, [
             h("span", { class: "chk", text: "✔" }),
-            r.note ? h("a", { class: "task-link", href: `notes/?n=${encodeURIComponent(r.note)}`, title: `공부 기록 — 눌러서 노트 보기`, text: label })
-              : h("span", { class: "task-link", text: label }),
+            h("span", { class: "task-link", text: label }),
           ]);
         }),
       ];

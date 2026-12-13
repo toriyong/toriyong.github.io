@@ -15,7 +15,6 @@
     { id: "security", label: "보안·인프라", href: "security/" },
     { id: "market", label: "증시", href: "market/" },
     { id: "study", label: "학습", href: "study/" },
-    { id: "about", label: "소개", href: "about/" },
   ];
 
   function h(tag, attrs, children) {
@@ -106,10 +105,6 @@
       { id: "ipo", label: "공모주", href: "market/ipo/" },
       { id: "results", label: "성적표", href: "market/results/" },
       { id: "watchlist", label: "관심종목", href: "market/watchlist/" },
-    ],
-    study: [
-      { id: "exam", label: "자격증", href: "study/" },
-      { id: "notes", label: "기술 노트", href: "study/notes/" },
     ],
   };
   function renderSubnav() {
