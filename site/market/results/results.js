@@ -33,8 +33,8 @@
   ])) : [h("tr", null, h("td", { colspan: 7, class: "empty", text: "데이터 없음" }))]));
 
   // ---------- 최근 상장 성적 (기간 필터)
-  const PERIODS = [["30", "1개월"], ["90", "3개월"], ["180", "6개월"], ["all", "전체"]];
-  let period = "90";
+  const PERIODS = [["15", "15일"], ["30", "1개월"], ["90", "3개월"]];
+  let period = "15";
   const since = days => {
     const d = new Date(Date.now() + 9 * 3600e3);
     d.setUTCDate(d.getUTCDate() - Number(days));
