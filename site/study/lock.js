@@ -43,7 +43,7 @@
       const btn = h("button", { type: "submit", class: "more", text: "열기" });
       let fails = 0;
       const form = h("form", { class: "panel pw-form" }, [
-        h("h2", { text: "🔒 비밀번호가 필요한 페이지입니다" }),
+        h("h2", { text: "비밀번호가 필요한 페이지입니다" }),
         h("label", { for: "study-pw", class: "meta", text: "비밀번호" }),
         h("div", { class: "pw-row" }, [input, btn]),
         msg,
@@ -73,7 +73,7 @@
 
   // 화면 오른쪽 위 '잠그기' 버튼: 이 탭의 키를 지우고 첫 화면으로
   function lockButton(mount) {
-    mount.append(h("p", { class: "meta pw-lock" }, h("button", { type: "button", class: "more", text: "🔒 잠그기",
+    mount.append(h("p", { class: "meta pw-lock" }, h("button", { type: "button", class: "more", text: "잠그기",
       onclick: () => { ss.del(); location.reload(); } })));
   }
 

@@ -4,8 +4,8 @@
   const { h, fmt, todayKst, loadJson } = window.Hub;
 
   const GRADE = {
-    scalp: "단타 ⭐⭐", swing: "스윙 ⭐", watch: "관찰",
-    pending: "판정 보류", exclude: "제외 ❌", spac: "스팩",
+    scalp: "단타", swing: "스윙", watch: "관찰",
+    pending: "판정 보류", exclude: "제외", spac: "스팩",
   };
   const GRADE_ORDER = ["scalp", "swing", "watch", "pending", "exclude"];
   const STATUS = {

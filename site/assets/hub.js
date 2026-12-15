@@ -16,7 +16,7 @@
       h("div", null, `기준 ${fmt.stamp(data.updated_at)}${data.sample ? " · 예시 데이터" : ""}`),
     );
   } catch (e) {
-    box.textContent = "아직 수집된 데이터가 없습니다";
+    box.textContent = "아직 받아 온 데이터가 없습니다";
   }
 })();
 
