@@ -45,8 +45,8 @@
         text: t.label,
       })));
     const brand = bare
-      ? h("span", { class: "brand", text: "toriyong" })
-      : h("a", { class: "brand", href: root, text: "toriyong" });
+      ? h("span", { class: "brand", text: "Klaus" })
+      : h("a", { class: "brand", href: root, text: "Klaus" });
     const header = h("header", { class: "site-header" },
       h("div", { class: "wrap" }, [brand, nav, renderThemeSwitch()]));
     body.prepend(header);
