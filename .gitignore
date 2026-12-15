@@ -228,3 +228,4 @@ site/market/data/*.json
 Thumbs.db
 site/security/data/*.json
 site/study/data.json
+site/study/data.enc.json

@@ -1,7 +1,7 @@
 // 학습 단원: ?u=단원id (&mode=quiz) · ?e=시험id&mode=all(전체 문제) · &mode=week(주간 복습) · 매개변수 없으면 단원 목록
 (async function () {
   "use strict";
-  const { h, loadJson } = window.Hub;
+  const { h } = window.Hub;
   const box = document.getElementById("unit");
   const q = new URLSearchParams(location.search);
   const NAME = { eis: "정보보안기사 실기", eip: "정보처리기사 실기", cka: "CKA" };
@@ -15,7 +15,7 @@
 
   let data;
   try {
-    data = await loadJson("../data.json");
+    data = await window.StudyLock.load("../data.enc.json", document.getElementById("gate"));
   } catch (e) {
     box.replaceChildren(h("p", { class: "meta", text: "학습 데이터를 불러오지 못했습니다." }));
     return;

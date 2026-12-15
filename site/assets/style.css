@@ -727,3 +727,14 @@ body[data-sub="overview"] #indices-panel { padding-top: 14px; padding-bottom: 12
 .up { color: var(--up, #c0392b); }
 .down { color: var(--down, #2d6cdf); }
 .ov-stats { display: flex; flex-wrap: wrap; gap: 20px; }
+
+/* 학습 페이지 비밀번호 잠금 (site/study/lock.js) */
+.pw-form { max-width: 420px; }
+.pw-form h2 { margin-top: 0; }
+.pw-row { display: flex; gap: 8px; margin-top: 6px; }
+.pw-row .more { margin: 0; }
+.pw-input { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.pw-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pw-msg { min-height: 1.4em; margin: 8px 0 0; }
+.pw-lock { text-align: right; margin: 0 0 8px; }
+.pw-lock .more { margin: 0; font-size: 13px; padding: 4px 12px; }
