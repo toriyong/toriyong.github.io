@@ -172,7 +172,6 @@ jobs:
             --out site/security/data/secinfra.json \
             --prev /tmp/prev_secinfra.json
 
-      # 학습 페이지: 시험 일정 + 공부 계획 (공개)
       # 수집을 건너뛴 배포: 현재 배포된 데이터를 그대로 올려 화면이 비지 않게 한다
       - name: Reuse previous data
         if: steps.mode.outputs.collect != 'true'
@@ -199,10 +198,14 @@ jobs:
             --prev /tmp/prev_indices.json || echo "지수 수집 실패 → 직전 데이터 사용"
           [ -s site/market/data/indices.json ] || cp /tmp/prev_indices.json site/market/data/indices.json 2>/dev/null || true
 
-      - name: Build study page
+      # 학습 페이지: 비밀번호(Secret STUDY_PASSWORD)로 암호화한 data.enc.json 만 배포한다. 평문 data.json 은 만들지 않음
+      - name: Build study page (encrypted)
         env:
           STUDY_PLAN: ${{ secrets.STUDY_PLAN }}
-        run: python tools/build_study.py --out site/study/data.json
+          STUDY_PASSWORD: ${{ secrets.STUDY_PASSWORD }}
+        run: |
+          python tools/build_study.py --out site/study/data.enc.json
+          rm -f site/study/data.json
 
       # 브라우저·CDN 캐시 때문에 새 JS와 옛 CSS가 섞여 보이지 않도록 정적 파일 주소에 버전(커밋) 붙이기
       - name: Cache-bust assets

@@ -29,6 +29,7 @@ site/                   # 배포되는 화면 (이 폴더가 그대로 사이트
 | 이름 | 용도 |
 | --- | --- |
 | `DART_API_KEY` | OpenDART 인증키 (공모주 증권신고서) |
+| `STUDY_PASSWORD` | 학습(/study/) 페이지 비밀번호. 배포 때 학습 데이터를 AES-256-GCM 으로 암호화하는 데 씀. 없으면 학습 데이터를 배포하지 않음. 12자 이상 권장 |
 
 Settings → Secrets and variables → Actions 에서 등록합니다. 키는 코드에 절대 넣지 않습니다.
 

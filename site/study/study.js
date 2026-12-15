@@ -1,7 +1,7 @@
-// 학습: D-day · 공부 스케줄 캘린더 · 시험 일정 (data.json)
+// 학습: D-day · 공부 스케줄 캘린더 · 시험 일정 (data.enc.json → lock.js 로 복호화)
 (async function () {
   "use strict";
-  const { h, fmt, todayKst, loadJson } = window.Hub;
+  const { h, fmt, todayKst } = window.Hub;
   const $ = id => document.getElementById(id);
   const DONE = "study:done:";              // 완료 체크 localStorage 접두어
   const store = {
@@ -12,11 +12,12 @@
 
   let data;
   try {
-    data = await loadJson("data.json");
+    data = await window.StudyLock.load("data.enc.json", $("gate"));
   } catch (e) {
-    $("content").replaceChildren(h("p", { class: "meta", text: "아직 학습 데이터가 없습니다. 다음 자동 배포 후 표시됩니다." }));
+    $("gate").replaceChildren(h("p", { class: "meta", text: "학습 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요." }));
     return;
   }
+  $("content").hidden = false;
   show(data);
 
   // ------------------------------------------------------------------ 화면
