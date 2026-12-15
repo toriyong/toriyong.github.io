@@ -47,7 +47,7 @@
   if (q.get("mode") === "all" && content[q.get("e")]) {
     const exam = q.get("e");
     let n = 0;
-    document.title = `${NAME[exam]} 전체 문제 · toriyong`;
+    document.title = `${NAME[exam]} 전체 문제 · Klaus`;
     box.replaceChildren(
       h("h1", { text: `${NAME[exam] || exam} · 전체 문제 점검` }),
       h("p", { class: "lead", text: "답을 가리고 먼저 써 본 뒤 정답을 확인하세요. 틀린 문제는 해당 단원으로 돌아가 다시 봅니다." }),
@@ -68,7 +68,7 @@
     const sat = /^\d{4}-\d{2}-\d{2}$/.test(q.get("w") || "") ? q.get("w") : "";
     const key = `study:week:${exam}:${sat}`;
     let n = 0;
-    document.title = `${NAME[exam]} 주간 복습 · toriyong`;
+    document.title = `${NAME[exam]} 주간 복습 · Klaus`;
     const note = h("textarea", { class: "note", rows: 5, placeholder: "예) Snort 옵션 순서가 헷갈림, IPsec 터널/전송 모드 다시 보기 …" });
     note.value = store.get(key) || "";
     note.addEventListener("input", () => store.set(key, note.value));
@@ -100,7 +100,7 @@
     const exam = q.get("e");
     const d = Number(q.get("d")) || 1, of = Number(q.get("of")) || 12;
     const key = `study:past:${exam}:${d}`;
-    document.title = `${NAME[exam]} 기출 풀이 ${d}일차 · toriyong`;
+    document.title = `${NAME[exam]} 기출 풀이 ${d}일차 · Klaus`;
     const note = h("textarea", { class: "note", rows: 8, placeholder: "예) 2025년 2회 — 14문제 중 9개 정답. 틀린 것: Snort 옵션, IPsec 모드, 위험 처리 전략 …" });
     note.value = store.get(key) || "";
     note.addEventListener("input", () => store.set(key, note.value));
@@ -136,7 +136,7 @@
     const prev = list[u.idx - 1], next = list[u.idx + 1];
     const quizFirst = q.get("mode") === "quiz";
     const done = () => store.get(DONE + u.id) === "1";
-    document.title = `${u.title} · 학습 · toriyong`;
+    document.title = `${u.title} · 학습 · Klaus`;
     const points = h("section", { class: "panel" }, [
       h("h2", { text: "핵심 정리" }),
       quizFirst ? h("details", null, [h("summary", { text: "핵심 정리 펼치기 (문제를 먼저 풀어 보세요)" }), h("ul", { class: "points" }, u.points.map(p => h("li", { text: p })))])
@@ -211,7 +211,7 @@
   }
 
   // ---------- 단원 목록
-  document.title = "학습 단원 · toriyong";
+  document.title = "학습 단원 · Klaus";
   box.replaceChildren(
     h("h1", { text: "학습 단원" }),
     h("p", { class: "lead", text: "단원을 누르면 핵심 정리와 연습문제가 열립니다. 각 단원 아래에 메모를 적어 둘 수 있습니다." }),
