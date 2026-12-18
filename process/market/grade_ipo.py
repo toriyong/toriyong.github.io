@@ -65,7 +65,7 @@ def merge_manual(item: dict, manual: dict) -> dict:
 
 def status_of(item: dict, today: date) -> str:
     s, e, lst = to_date(item.get("sub_start")), to_date(item.get("sub_end")), to_date(item.get("listing_date"))
-    if lst and lst < today:
+    if lst and lst <= today:          # 상장 당일부터 상장 완료로 본다
         return "listed"
     if s and today < s:
         return "upcoming"

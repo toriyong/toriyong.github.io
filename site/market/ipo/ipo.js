@@ -59,7 +59,7 @@
   // (process/market/grade_ipo.py status_of 와 같은 규칙 → 자정이 지나 새로고침하면 바로 반영)
   const statusOf = i => {
     const s = i.sub_start, e = i.sub_end || i.sub_start, lst = i.listing_date;
-    if (lst && lst < today) return "listed";
+    if (lst && lst <= today) return "listed";   // 상장 당일부터 상장 완료
     if (s && today < s) return "upcoming";
     if (s && e && s <= today && today <= e) return "subscribing";
     if (e && e < today) return "awaiting_listing";
@@ -206,7 +206,7 @@
       ])),
       h("td", { "data-label": "상태", text: STATUS[it.status] || "–" }),
       h("td", { "data-label": "청약일" }, [fmt.period(it.sub_start, it.sub_end),
-        it.listing_date ? h("span", { class: "sub-line", text: `상장 ${fmt.md(it.listing_date)}${it.listing_scheduled && it.listing_date >= today ? " 예정" : ""}` })
+        it.listing_date ? h("span", { class: "sub-line", text: `상장 ${fmt.md(it.listing_date)}${it.listing_scheduled && it.listing_date > today ? " 예정" : ""}` })
           : (it.status === "awaiting_listing" ? h("span", { class: "sub-line", text: "상장일 미정" }) : null)]),
       h("td", { class: "num", "data-label": "공모가(원)" }, [fmt.num(it.offer_price || it.price),
         h("span", { class: "sub-line", text: it.offer_price ? "확정" : (it.band ? `희망 ${fmt.num(it.band[0])}~${fmt.num(it.band[1])}` : "신고서 기재가") })]),
